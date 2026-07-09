@@ -1,1 +1,67 @@
-file:///Users/cristi/Desktop/TiltRobot/index.html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SPIKE Prime Tilt Controller</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body{
+            font-family: Arial;
+            text-align:center;
+            margin-top:50px;
+            background:#222;
+            color:white;
+        }
+
+        button{
+            font-size:24px;
+            padding:20px;
+            margin:20px;
+        }
+
+        #tilt{
+            font-size:30px;
+            margin-top:30px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>🤖 SPIKE Prime Controller</h1>
+
+<button id="start">
+Start Tilt Sensor
+</button>
+
+<div id="tilt">
+Pitch: 0<br>
+Roll: 0
+</div>
+
+<script>
+
+const output = document.getElementById("tilt");
+
+document.getElementById("start").onclick = async () => {
+
+    if (typeof DeviceOrientationEvent.requestPermission === "function") {
+        await DeviceOrientationEvent.requestPermission();
+    }
+
+    window.addEventListener("deviceorientation",(event)=>{
+
+        const pitch = event.beta.toFixed(1);
+        const roll = event.gamma.toFixed(1);
+
+        output.innerHTML =
+        `Pitch: ${pitch}<br>Roll: ${roll}`;
+
+    });
+
+};
+
+</script>
+
+</body>
+</html>
