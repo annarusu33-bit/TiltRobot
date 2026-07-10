@@ -1,51 +1,33 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>SPIKE Prime Tilt Controller</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <style>
-        body{
-            font-family: Arial;
-            text-align:center;
-            margin-top:50px;
-            background:#222;
-            color:white;
-        }
-
-        button{
-            font-size:24px;
-            padding:20px;
-            margin:20px;
-        }
-
-        #tilt{
-            font-size:30px;
-            margin-top:30px;
-        }
-    </style>
-</head>
-
-<body>
-
-<h1>🤖 SPIKE Prime Controller</h1>
-
-<button id="start">
-Start Tilt Sensor
-</button>
-    
-<button id="connect">
-Connect Robot
-</button>
-    
-<div id="tilt">
-Pitch: 0<br>
-Roll: 0
-</div>
-
 <script>
-
 const output = document.getElementById("tilt");
+
+let robotCharacteristic = null;
+
+document.getElementById("connect").onclick = async () => {
+    if (!navigator.bluetooth) {
+        alert("This browser does not support Web Bluetooth.");
+        return;
+    }
+
+    try {
+        const device = await navigator.bluetooth.requestDevice({
+            acceptAllDevices: true,
+            optionalServices: [
+                "c5f50001-8280-46da-89f4-6d8051e4aeef"
+            ]
+        });
+
+        const server = await device.gatt.connect();
+
+        console.log("Connected:", device.name);
+
+        alert("Connected!");
+    }
+    catch (err) {
+        console.error(err);
+        alert(err);
+    }
+};
 
 document.getElementById("start").onclick = async () => {
 
@@ -53,19 +35,30 @@ document.getElementById("start").onclick = async () => {
         await DeviceOrientationEvent.requestPermission();
     }
 
-    window.addEventListener("deviceorientation",(event)=>{
+    window.addEventListener("deviceorientation", async (event) => {
 
-        const pitch = event.beta.toFixed(1);
-        const roll = event.gamma.toFixed(1);
+        const pitch = event.beta;
+        const roll = event.gamma;
 
         output.innerHTML =
-        `Pitch: ${pitch}<br>Roll: ${roll}`;
+            `Pitch: ${pitch.toFixed(1)}<br>Roll: ${roll.toFixed(1)}`;
+
+        let speed = Math.round(-pitch * 8);
+        let turn = Math.round(roll * 3);
+
+        speed = Math.max(-500, Math.min(500, speed));
+        turn = Math.max(-180, Math.min(180, turn));
+
+        console.log(speed, turn);
+
+        if (robotCharacteristic) {
+            const text = `${speed},${turn}\n`;
+            await robotCharacteristic.writeValue(
+                new TextEncoder().encode(text)
+            );
+        }
 
     });
 
 };
-
 </script>
-
-</body>
-</html>
